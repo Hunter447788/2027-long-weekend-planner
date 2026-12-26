@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Long Weekend Planner</title>
+<meta name="description" content="Free 2027 PTO planner: turn your vacation days into the longest breaks of the year. US federal holidays with observed dates, printable calendar and .ics export.">
+<style>
+:root {
+  --paper: #f7f2e9; --card: #fffdf8; --ink: #2b2620; --muted: #6f665a; --line: #e2d8c6;
+  --accent: #8c3b2f; --accent-ink: #fff; --pto: #b0472f; --break: #f1c9a5; --hol: #4e6d8c;
+  --wk: #ece4d4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.serif, h1, h2, .big, .m h3 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+h1, h2 { font-weight: 600; letter-spacing: .2px; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 8px 0 6px; }
+h2 { font-size: 26px; margin: 0 0 10px; }
+.lead { color: var(--muted); max-width: 640px; margin: 0 0 20px; }
+.grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; margin-bottom: 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+label { display: block; font-weight: 500; font-size: 14px; margin: 12px 0 4px; }
+input[type=number], select { width: 100%; padding: 9px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: #fff; font: inherit; color: var(--ink); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hols { max-height: 230px; overflow: auto; border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 10px; font-size: 14px; background: #fff; }
+.hols label { display: flex; gap: 8px; font-weight: 400; margin: 4px 0; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+.big { font-size: 40px; line-height: 1; }
+.stats { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 14px; }
+.stats div span { display: block; font-size: 13px; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 600; }
+.tag { display: inline-block; background: var(--wk); border-radius: 6px; padding: 1px 7px; margin: 1px 3px 1px 0; font-size: 12.5px; }
+.tag.h { background: #dfe7ef; color: #2f4a63; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+button, .btn { border: 1px solid var(--ink); background: transparent; color: var(--ink); border-radius: 999px;
+  padding: 8px 16px; font: 500 14px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; cursor: pointer; text-decoration: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.m h3 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.m table { font-size: 11.5px; table-layout: fixed; }
+.m td, .m th { padding: 2px 0; text-align: center; border: 0; }
+.m th { font-size: 10px; letter-spacing: 0; }
+.m td.w { background: var(--wk); }
+.m td.b { background: var(--break); }
+.m td.h { background: var(--hol); color: #fff; }
+.m td.p { background: var(--pto); color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.m td.h { font-style: italic; font-weight: 600; }
+.tw { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+.cta { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+  background: #2b2620; color: #f7f2e9; border-radius: 14px; padding: 20px 22px; margin-top: 20px; }
+.cta h2 { color: #fff; margin-bottom: 4px; }
+.cta p { margin: 0; color: #d9cfbf; }
+.cta .btn { border-color: #f7f2e9; color: #f7f2e9; }
+.cta .btn.primary { background: #f1c9a5; border-color: #f1c9a5; color: #2b2620; }
+.cta small a { color: #d9cfbf; }
+section + section { margin-top: 20px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 28px; }
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; }
+  .months { grid-template-columns: repeat(2, 1fr); }
+  .cta { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) { .months { grid-template-columns: 1fr; } }
+@media print {
+  body { background: #fff; }
+  .controls, .btns, .cta .btns, footer .noprint { display: none !important; }
+  .grid { grid-template-columns: 1fr; }
+  .card { border: 0; padding: 0; }
+  .cta { background: #fff; color: #000; border: 1px solid #999; }
+  .cta h2, .cta p { color: #000; }
+  .months { grid-template-columns: repeat(4, 1fr); }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>2027 Long Weekend Planner</h1>
+    <p class="lead">Enter how many vacation days (PTO) you have. The planner picks which workdays to take off
+      so your 2027 holidays and weekends join into the longest possible breaks.</p>
+  </header>
+
+  <div class="grid">
+    <aside class="card controls" aria-label="Settings">
+      <label for="n">PTO days you want to use</label>
+      <input id="n" type="number" min="1" max="30" value="10" aria-describedby="nNote">
+      <span class="hint" id="nNote" aria-live="polite"></span>
+      <label for="preset">Holidays you get off</label>
+      <select id="preset">
+        <option value="federal">US federal (11 holidays)</option>
+        <option value="private">Example private schedule (7 holidays)</option>
+        <option value="custom">Custom</option>
+      </select>
+      <div class="hols" id="hols" role="group" aria-label="Holidays"></div>
+      <p class="hint">Saturday holidays are observed on the Friday before, Sunday holidays on the Monday after. With US federal holidays, 2027 has 12 days off: Dec 31, 2027 is the observed New Year's Day 2028. Your employer's list may differ, so tick your own.</p>
+      <div class="row2">
+        <div><label for="maxLen">Longest break allowed</label>
+          <select id="maxLen"></select></div>
+        <div><label for="minLen">Shortest break allowed</label>
+          <select id="minLen"></select></div>
+      </div>
+      <label for="weekend">Your weekend</label>
+      <select id="weekend">
+        <option value="5,6">Saturday + Sunday</option>
+        <option value="4,5">Friday + Saturday</option>
+        <option value="6,0">Sunday + Monday</option>
+      </select>
+    </aside>
+
+    <main>
+      <section class="card">
+        <h2>Your best 2027 breaks</h2>
+        <div class="stats" aria-live="polite">
+          <div><b class="big" id="sDays">0</b><span>total days off, all breaks<br>(weekends and holidays included)</span></div>
+          <div><b class="big" id="sPto">0</b><span>PTO days used</span></div>
+          <div><b class="big" id="sRatio">0</b><span>days off per PTO day</span></div>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Break</th><th>Days</th><th>Take off (PTO)</th><th>Includes</th></tr></thead>
+          <tbody id="plan"></tbody>
+        </table></div>
+        <div class="btns">
+          <button id="ics" type="button">Add to calendar (.ics)</button>
+          <button id="print" type="button">Print plan</button>
+          <button id="share" type="button">Copy link</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>One long trip instead?</h2>
+        <p class="hint" style="margin:-4px 0 10px">A separate idea: the longest single break for a given number of PTO days. It uses your holidays and weekend, but not your PTO number or break-length limits above.</p>
+        <table>
+          <thead><tr><th>PTO days</th><th>Break</th><th>Days off</th></tr></thead>
+          <tbody id="trips"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <section class="card">
+    <h2>2027 at a glance</h2>
+    <div class="legend">
+      <span><i style="background:var(--pto)"></i>PTO day (<u><b>underlined</b></u>)</span>
+      <span><i style="background:var(--hol)"></i>Holiday (<i style="all:unset;font-style:italic">italic</i>)</span>
+      <span><i style="background:var(--break)"></i>Part of a break</span>
+      <span><i style="background:var(--wk)"></i>Weekend</span>
+    </div>
+    <div class="months" id="months"></div>
+  </section>
+
+  <aside class="cta">
+    <div>
+      <h2>Put the plan on paper</h2>
+      <p>From the maker of this free tool: my 2027 Weekly &amp; Monthly Planner, a paid printable PDF
+        (US Letter and A4). US holidays and observed dates are marked; weekly pages run Monday to Sunday,
+        monthly calendars start on Sunday. Instant download.</p>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="https://www.etsy.com/listing/4602646273?utm_source=pto_tool&utm_medium=tool&utm_campaign=planner2027&utm_content=etsy" target="_blank" rel="noopener">Get it on Etsy</a>
+      <a class="btn" href="https://futurist333.gumroad.com/l/ahyxwb?utm_source=pto_tool&utm_medium=tool&utm_campaign=planner2027&utm_content=gumroad" target="_blank" rel="noopener">Gumroad</a>
+      <a class="btn" href="https://payhip.com/b/63PvV?utm_source=pto_tool&utm_medium=tool&utm_campaign=planner2027&utm_content=payhip" target="_blank" rel="noopener">Payhip</a>
+    </div>
+  </aside>
+
+  <footer>
+    <p>Holiday dates follow the US federal calendar (5 U.S.C. 6103) with observed Friday/Monday rules.
+      Your employer's calendar may differ: check it before booking. Everything runs in your browser:
+      the page loads no fonts, scripts or trackers from other sites, and what you enter stays on your device unless you share your link.</p>
+  </footer>
+</div>
+
+<script>
+// Lab 175098: core of the "2027 Long Weekend Planner" tool (browser + node).
+// Same model as pto.py; main.py --selftest compares both and checks the optimum by brute force.
+// Days are indexes from 2026-12-19 (UTC dates, no DST issues). Weekday: Mon=0 .. Sun=6.
+(function (root) {
+  "use strict";
+  var YEAR = 2027;
+  var FEDERAL = ["new_year", "mlk", "presidents", "memorial", "juneteenth", "independence",
+    "labor", "columbus", "veterans", "thanksgiving", "christmas"];
+  var PRIVATE = ["new_year", "memorial", "independence", "labor", "thanksgiving",
+    "day_after_thanksgiving", "christmas"];
+  var NAMES = {
+    new_year: "New Year's Day", mlk: "Martin Luther King Jr. Day",
+    presidents: "Washington's Birthday (Presidents' Day)", memorial: "Memorial Day", juneteenth: "Juneteenth",
+    independence: "Independence Day", labor: "Labor Day",
+    columbus: "Columbus Day", veterans: "Veterans Day",
+    thanksgiving: "Thanksgiving", day_after_thanksgiving: "Day after Thanksgiving",
+    christmas: "Christmas Day"
+  };
+  var OBSERVED = { new_year: 1, juneteenth: 1, independence: 1, veterans: 1, christmas: 1 };
+  var DAY = 86400000;
+
+  function ymd(y, m, d) { return Date.UTC(y, m - 1, d); }
+  function wd(t) { return (new Date(t).getUTCDay() + 6) % 7; }
+  function iso(t) { return new Date(t).toISOString().slice(0, 10); }
+
+  function nthWeekday(y, m, weekday, n) {
+    if (n > 0) {
+      var d = ymd(y, m, 1);
+      d += ((weekday - wd(d) + 7) % 7) * DAY;
+      return d + (n - 1) * 7 * DAY;
+    }
+    var last = ymd(y + (m === 12 ? 1 : 0), m % 12 + 1, 1) - DAY;
+    return last - ((wd(last) - weekday + 7) % 7) * DAY;
+  }
+
+  function holidayDate(h, y) {
+    switch (h) {
+      case "new_year": return ymd(y, 1, 1);
+      case "mlk": return nthWeekday(y, 1, 0, 3);
+      case "presidents": return nthWeekday(y, 2, 0, 3);
+      case "memorial": return nthWeekday(y, 5, 0, -1);
+      case "juneteenth": return ymd(y, 6, 19);
+      case "independence": return ymd(y, 7, 4);
+      case "labor": return nthWeekday(y, 9, 0, 1);
+      case "columbus": return nthWeekday(y, 10, 0, 2);
+      case "veterans": return ymd(y, 11, 11);
+      case "thanksgiving": return nthWeekday(y, 11, 3, 4);
+      case "day_after_thanksgiving": return nthWeekday(y, 11, 3, 4) + DAY;
+      case "christmas": return ymd(y, 12, 25);
+    }
+    throw new Error("unknown holiday " + h);
+  }
+
+  // iso date -> label. Holiday on the 1st weekend day -> workday before, 2nd -> workday after
+  // (Sat+Sun: Sat -> Fri, Sun -> Mon). Non Sat+Sun weekend: every holiday, else fixed-date only.
+  function daysOffFor(hids, weekend) {
+    weekend = weekend || [5, 6];
+    var std = weekend[0] === 5 && weekend[1] === 6, out = {};
+    [YEAR - 1, YEAR, YEAR + 1].forEach(function (y) {
+      hids.forEach(function (h) {
+        var d = holidayDate(h, y), label = NAMES[h] + (y === YEAR ? "" : " " + y), w = wd(d);
+        if (weekend.indexOf(w) >= 0 && (OBSERVED[h] || !std)) {
+          var step = (w === weekend[0] ? -1 : 1) * DAY;
+          d += step;
+          while (weekend.indexOf(wd(d)) >= 0 || out.hasOwnProperty(iso(d))) d += step;
+          label += " (observed)";
+        }
+        out[iso(d)] = label;
+      });
+    });
+    return out;
+  }
+
+  function horizon() {
+    var s = ymd(YEAR - 1, 12, 19), e = ymd(YEAR + 1, 1, 12), out = [];
+    for (var t = s; t <= e; t += DAY) out.push(t);
+    return out;
+  }
+
+  function buildCalendar(hids, weekend) {
+    weekend = weekend || [5, 6];
+    var days = horizon(), hol = daysOffFor(hids, weekend), off = [], ptoOk = [];
+    days.forEach(function (t) {
+      var o = weekend.indexOf(wd(t)) >= 0 || hol.hasOwnProperty(iso(t));
+      off.push(o);
+      ptoOk.push(new Date(t).getUTCFullYear() === YEAR && !o);
+    });
+    return { days: days, off: off, ptoOk: ptoOk, hol: hol };
+  }
+
+  function better(a, b) { return a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]); }
+
+  // DP over intervals [s,e] whose neighbours are workdays; inside, every workday is PTO.
+  // Maximise total break days, then fewer PTO. Returns {value, cost, intervals:[[s,e],...]}.
+  function optimize(off, ptoOk, budget, maxLen, minLen) {
+    maxLen = maxLen || 9; minLen = minLen || 1;
+    var n = off.length, k, t;
+    var byEnd = {};
+    for (var s = 0; s < n; s++) {
+      if (!(s === 0 || !off[s - 1])) continue;
+      var cost = 0;
+      for (var e = s; e < Math.min(n, s + maxLen); e++) {
+        if (!off[e]) {
+          if (!ptoOk[e]) break;
+          cost++;
+          if (cost > budget) break;
+        }
+        if (cost >= 1 && e - s + 1 >= minLen && (e === n - 1 || !off[e + 1])) {
+          (byEnd[e] = byEnd[e] || []).push([s, cost]);
+        }
+      }
+    }
+    var zero = [];
+    for (k = 0; k <= budget; k++) zero.push([0, 0, null]);
+    var best = [zero];
+    for (t = 0; t < n; t++) {
+      var row = best[t].slice();
+      (byEnd[t] || []).forEach(function (sc) {
+        var s0 = sc[0], c = sc[1], prev = best[s0 >= 1 ? s0 - 1 : 0];
+        for (var kk = c; kk <= budget; kk++) {
+          var pv = prev[kk - c];
+          var cand = [pv[0] + t - s0 + 1, pv[1] - c, { s: s0, e: t, prev: pv[2] }];
+          if (better(cand, row[kk])) row[kk] = cand;
+        }
+      });
+      best.push(row);
+    }
+    var top = best[n][0];
+    best[n].forEach(function (x) { if (better(x, top)) top = x; });
+    if (top[0] <= 0) return { value: 0, cost: 0, intervals: [] };
+    var iv = [];
+    for (var node = top[2]; node; node = node.prev) iv.unshift([node.s, node.e]);
+    return { value: top[0], cost: -top[1], intervals: iv };
+  }
+
+  // best single breaks by days-off per PTO day, non-overlapping
+  function bridges(off, ptoOk, maxCost, maxLen, top) {
+    maxCost = maxCost || 4; maxLen = maxLen || 16; top = top || 8;
+    var n = off.length, out = [];
+    for (var s = 0; s < n; s++) {
+      if (!(s === 0 || !off[s - 1])) continue;
+      var cost = 0;
+      for (var e = s; e < Math.min(n, s + maxLen); e++) {
+        if (!off[e]) {
+          if (!ptoOk[e]) break;
+          cost++;
+          if (cost > maxCost) break;
+        }
+        if (cost >= 1 && (e === n - 1 || !off[e + 1])) out.push([s, e, cost]);
+      }
+    }
+    out.sort(function (a, b) {
+      var la = a[1] - a[0] + 1, lb = b[1] - b[0] + 1;
+      return (lb / b[2] - la / a[2]) || (lb - la) || (a[0] - b[0]);
+    });
+    var taken = [], res = [];
+    for (var i = 0; i < out.length && res.length < top; i++) {
+      var b = out[i];
+      if (taken.some(function (x) { return !(b[1] < x[0] || b[0] > x[1]); })) continue;
+      taken.push([b[0], b[1]]);
+      res.push({ s: b[0], e: b[1], pto: b[2], days: b[1] - b[0] + 1 });
+    }
+    return res;
+  }
+
+  // one long trip: for budgets 1..maxBudget the longest single break (tie: fewer PTO, earlier);
+  // keep only steps where one more PTO day adds at least 2 days off
+  function longTrips(off, ptoOk, maxBudget, maxLen) {
+    maxBudget = maxBudget || 12; maxLen = maxLen || 21;
+    var budgets = [];
+    for (var bb = 1; bb <= maxBudget; bb++) budgets.push(bb);
+    var n = off.length, cand = [];
+    for (var s = 0; s < n; s++) {
+      if (!(s === 0 || !off[s - 1])) continue;
+      var cost = 0;
+      for (var e = s; e < Math.min(n, s + maxLen); e++) {
+        if (!off[e]) {
+          if (!ptoOk[e]) break;
+          cost++;
+        }
+        if (cost >= 1 && (e === n - 1 || !off[e + 1])) cand.push([s, e, cost]);
+      }
+    }
+    var res = [], prevLen = 0;
+    budgets.forEach(function (b) {
+      var best = null;
+      cand.forEach(function (c) {
+        if (c[2] > b) return;
+        var lc = c[1] - c[0] + 1, lb = best ? best[1] - best[0] + 1 : -1;
+        if (!best || lc > lb || (lc === lb && (c[2] < best[2] || (c[2] === best[2] && c[0] < best[0])))) best = c;
+      });
+      if (!best) return;
+      var len = best[1] - best[0] + 1;
+      if (len >= prevLen + 2) res.push({ budget: b, s: best[0], e: best[1], pto: best[2], days: len });
+      prevLen = len;
+    });
+    return res;
+  }
+
+  function plan(hids, budget, opts) {
+    opts = opts || {};
+    var cal = buildCalendar(hids, opts.weekend);
+    var r = optimize(cal.off, cal.ptoOk, budget, opts.maxLen || 9, opts.minLen || 1);
+    var pto = {};
+    r.intervals.forEach(function (iv) {
+      for (var i = iv[0]; i <= iv[1]; i++) if (!cal.off[i]) pto[i] = true;
+    });
+    return { cal: cal, result: r, pto: pto, trips: longTrips(cal.off, cal.ptoOk) };
+  }
+
+  var api = { YEAR: YEAR, FEDERAL: FEDERAL, PRIVATE: PRIVATE, NAMES: NAMES, DAY: DAY,
+    iso: iso, wd: wd, holidayDate: holidayDate, daysOffFor: daysOffFor, horizon: horizon,
+    buildCalendar: buildCalendar, optimize: optimize, bridges: bridges, longTrips: longTrips, plan: plan };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PTO = api;
+})(this);
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var P = window.PTO, $ = function (id) { return document.getElementById(id); };
+  var ALL = ["new_year", "mlk", "presidents", "memorial", "juneteenth", "independence", "labor",
+    "columbus", "veterans", "thanksgiving", "day_after_thanksgiving", "christmas"];
+  var MON = ["January", "February", "March", "April", "May", "June", "July", "August",
+    "September", "October", "November", "December"];
+  var DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var last = null;
+
+  function fmt(t, withDow) {
+    var d = new Date(t), s = MON[d.getUTCMonth()].slice(0, 3) + " " + d.getUTCDate();
+    if (d.getUTCFullYear() !== P.YEAR) s += ", " + d.getUTCFullYear();
+    return withDow ? DOW[P.wd(t)] + " " + s : s;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  ALL.forEach(function (h) {
+    var l = document.createElement("label");
+    l.innerHTML = '<input type="checkbox" value="' + h + '"> ' + esc(P.NAMES[h]);
+    $("hols").appendChild(l);
+  });
+  for (var i = 3; i <= 16; i++) $("maxLen").add(new Option(i + " days", i));
+  for (i = 1; i <= 9; i++) $("minLen").add(new Option(i === 1 ? "Any length" : i + " days", i));
+  $("maxLen").value = 9; $("minLen").value = 4;
+
+  function boxes() { return Array.prototype.slice.call($("hols").querySelectorAll("input")); }
+  function applyPreset() {
+    var p = $("preset").value;
+    if (p === "custom") return;
+    var set = p === "federal" ? P.FEDERAL : P.PRIVATE;
+    boxes().forEach(function (b) { b.checked = set.indexOf(b.value) >= 0; });
+  }
+  function hids() { return boxes().filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); }
+
+  function state() {
+    var raw = parseInt($("n").value, 10), n = Math.max(1, Math.min(30, isNaN(raw) ? 1 : raw));
+    $("nNote").textContent = (!isNaN(raw) && raw !== n) ? "Using " + n + " (allowed: 1 to 30)." : "";
+    return { n: n,
+      preset: $("preset").value, h: hids(),
+      maxLen: +$("maxLen").value, minLen: +$("minLen").value,
+      weekend: $("weekend").value.split(",").map(function (x) { return (+x + 7) % 7; }) };
+  }
+
+  function render() {
+    var st = state();
+    if (st.minLen > st.maxLen) { st.minLen = st.maxLen; $("minLen").value = st.maxLen; }
+    var r = P.plan(st.h, st.n, { maxLen: st.maxLen, minLen: st.minLen, weekend: st.weekend });
+    last = { st: st, r: r };
+    var cal = r.cal, res = r.result;
+    $("sDays").textContent = res.value;
+    $("ics").disabled = !res.intervals.length;
+    $("sPto").textContent = res.cost;
+    $("sRatio").textContent = res.cost ? (res.value / res.cost).toFixed(1) : "0";
+    var rows = res.intervals.map(function (iv) {
+      var pto = [], inc = [];
+      for (var i = iv[0]; i <= iv[1]; i++) {
+        var t = cal.days[i], k = P.iso(t);
+        if (r.pto[i]) pto.push('<span class="tag">' + fmt(t, true) + "</span>");
+        else if (cal.hol[k]) inc.push('<span class="tag h">' + esc(cal.hol[k]) + "</span>");
+      }
+      return "<tr><td>" + fmt(cal.days[iv[0]], true) + " to " + fmt(cal.days[iv[1]], true) +
+        "</td><td>" + (iv[1] - iv[0] + 1) + "</td><td>" + pto.join("") + "</td><td>" +
+        (inc.join("") || '<span class="hint">weekend</span>') + "</td></tr>";
+    });
+    $("plan").innerHTML = rows.join("") ||
+      '<tr><td colspan="4">No break fits these settings. Try more PTO days or a shorter minimum.</td></tr>';
+    $("trips").innerHTML = r.trips.map(function (b) {
+      return "<tr><td>" + b.pto + "</td><td>" + fmt(cal.days[b.s], true) + " to " + fmt(cal.days[b.e], true) +
+        "</td><td>" + b.days + "</td></tr>";
+    }).join("");
+    renderMonths(r);
+    try { history.replaceState(null, "", "#" + hash(st)); } catch (e) {}
+  }
+
+  function renderMonths(r) {
+    var cal = r.cal, idx = {}, inBreak = {};
+    cal.days.forEach(function (t, i) { idx[P.iso(t)] = i; });
+    r.result.intervals.forEach(function (iv) { for (var i = iv[0]; i <= iv[1]; i++) inBreak[i] = true; });
+    var html = "";
+    for (var m = 0; m < 12; m++) {
+      var first = Date.UTC(P.YEAR, m, 1), lead = P.wd(first);
+      var dim = new Date(Date.UTC(P.YEAR, m + 1, 0)).getUTCDate();
+      var cells = [], wkSet = last.st.weekend;
+      for (var k = 0; k < lead; k++) cells.push("<td></td>");
+      for (var d = 1; d <= dim; d++) {
+        var t = Date.UTC(P.YEAR, m, d), i = idx[P.iso(t)], c = "";
+        if (r.pto[i]) c = "p";
+        else if (cal.hol[P.iso(t)]) c = "h";
+        else if (inBreak[i]) c = "b";
+        else if (wkSet.indexOf(P.wd(t)) >= 0) c = "w";
+        var desc = { p: "PTO day", h: "Holiday: " + (cal.hol[P.iso(t)] || ""), b: "Day off, part of a break", w: "Weekend" }[c];
+        cells.push('<td class="' + c + '"' + (desc ? ' title="' + esc(desc) + '" aria-label="' + esc(MON[m] + " " + d + ", " + desc) + '"' : "") +
+          ">" + d + "</td>");
+      }
+      while (cells.length % 7) cells.push("<td></td>");
+      var body = "";
+      for (k = 0; k < cells.length; k += 7) body += "<tr>" + cells.slice(k, k + 7).join("") + "</tr>";
+      html += '<div class="m"><h3>' + MON[m] + "</h3><table><thead><tr>" +
+        DOW.map(function (x) { return "<th>" + x.slice(0, 2) + "</th>"; }).join("") +
+        "</tr></thead><tbody>" + body + "</tbody></table></div>";
+    }
+    $("months").innerHTML = html;
+  }
+
+  function hash(st) {
+    return "n=" + st.n + "&p=" + st.preset + "&h=" + st.h.join(".") + "&max=" + st.maxLen +
+      "&min=" + st.minLen + "&w=" + $("weekend").value;
+  }
+  function allowed(sel, v) {
+    return Array.prototype.some.call($(sel).options, function (o) { return o.value === v; });
+  }
+  function loadHash() {
+    var q = {};
+    location.hash.slice(1).split("&").forEach(function (kv) {
+      var p = kv.split("="), v = p[1] || "";
+      try { v = decodeURIComponent(v); } catch (e) { v = ""; }
+      if (p[0]) q[p[0]] = v;
+    });
+    if (/^\d{1,2}$/.test(q.n || "")) $("n").value = Math.max(1, Math.min(30, +q.n));
+    if (allowed("preset", q.p)) $("preset").value = q.p;
+    applyPreset();
+    if ($("preset").value === "custom" && q.h !== undefined) {
+      var hs = q.h.split(".");
+      boxes().forEach(function (b) { b.checked = hs.indexOf(b.value) >= 0; });
+    }
+    if (allowed("maxLen", q.max)) $("maxLen").value = q.max;
+    if (allowed("minLen", q.min)) $("minLen").value = q.min;
+    if (allowed("weekend", q.w)) $("weekend").value = q.w;
+  }
+
+  function fold(line) {
+    var out = [], cur = "", bytes = 0, enc = new TextEncoder();
+    Array.from(line).forEach(function (ch) {
+      var b = enc.encode(ch).length, lim = out.length ? 74 : 75;
+      if (bytes + b > lim) { out.push(cur); cur = ""; bytes = 0; }
+      cur += ch; bytes += b;
+    });
+    out.push(cur);
+    return out.join("\r\n ");
+  }
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var a = new Uint32Array(4);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < 4; i++) a[i] = Math.floor(Math.random() * 4294967296);
+    return Array.from(a, function (x) { return x.toString(16); }).join("-") + "-" + Date.now().toString(36);
+  }
+  function ics() {
+    if (!last.r.result.intervals.length) return;
+    var cal = last.r.cal, lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//2027 Long Weekend Planner//EN",
+      "CALSCALE:GREGORIAN"];
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    last.r.result.intervals.forEach(function (iv, n) {
+      var pto = [];
+      for (var i = iv[0]; i <= iv[1]; i++) if (last.r.pto[i]) pto.push(fmt(cal.days[i], true));
+      var a = P.iso(cal.days[iv[0]]).replace(/-/g, ""), b = P.iso(cal.days[iv[1]] + P.DAY).replace(/-/g, "");
+      lines.push("BEGIN:VEVENT", "UID:" + uid() + "@longweekend2027", "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + a, "DTEND;VALUE=DATE:" + b,
+        "SUMMARY:Break (" + (iv[1] - iv[0] + 1) + " days off)",
+        "DESCRIPTION:PTO days: " + pto.join("\\, "), "TRANSP:TRANSPARENT", "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    var blob = new Blob([lines.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "breaks-2027.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  $("preset").addEventListener("change", function () { applyPreset(); render(); });
+  $("n").addEventListener("blur", function () { var v = state().n; $("n").value = v; $("nNote").textContent = ""; });
+  $("hols").addEventListener("change", function () { $("preset").value = "custom"; render(); });
+  ["n", "maxLen", "minLen", "weekend"].forEach(function (id) {
+    $(id).addEventListener("input", render); $(id).addEventListener("change", render);
+  });
+  $("ics").addEventListener("click", ics);
+  $("print").addEventListener("click", function () { window.print(); });
+  $("share").addEventListener("click", function () {
+    var btn = $("share"), done = function () { btn.textContent = "Link copied"; setTimeout(function () { btn.textContent = "Copy link"; }, 1600); };
+    var fail = function () { window.prompt("Copy this link:", location.href); };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, fail); else fail();
+  });
+
+  loadHash();
+  if (!location.hash) applyPreset();
+  render();
+})();
+</script>
+</body>
+</html>
